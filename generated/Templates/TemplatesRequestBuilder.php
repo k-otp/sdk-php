@@ -1,0 +1,90 @@
+<?php
+
+namespace KOtp\Sdk\Generated\Templates;
+
+use Exception;
+use Http\Promise\Promise;
+use KOtp\Sdk\Generated\Models\KotpErrorEnvelope;
+use KOtp\Sdk\Generated\Templates\Item\WithTemplateItemRequestBuilder;
+use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
+use Microsoft\Kiota\Abstractions\HttpMethod;
+use Microsoft\Kiota\Abstractions\RequestAdapter;
+use Microsoft\Kiota\Abstractions\RequestInformation;
+
+/**
+ * Builds and executes requests for operations under /templates
+*/
+class TemplatesRequestBuilder extends BaseRequestBuilder 
+{
+    /**
+     * Gets an item from the KOtp/Sdk/Generated.templates.item collection
+     * @param string $templateId Template id from `GET /v1/templates`.
+     * @return WithTemplateItemRequestBuilder
+    */
+    public function byTemplateId(string $templateId): WithTemplateItemRequestBuilder {
+        $urlTplParams = $this->pathParameters;
+        $urlTplParams['templateId'] = $templateId;
+        return new WithTemplateItemRequestBuilder($urlTplParams, $this->requestAdapter);
+    }
+
+    /**
+     * Instantiates a new TemplatesRequestBuilder and sets the default values.
+     * @param array<string, mixed>|string $pathParametersOrRawUrl Path parameters for the request or a String representing the raw URL.
+     * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
+    */
+    public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
+        parent::__construct($requestAdapter, [], '{+baseurl}/templates');
+        if (is_array($pathParametersOrRawUrl)) {
+            $this->pathParameters = $pathParametersOrRawUrl;
+        } else {
+            $this->pathParameters = ['request-raw-url' => $pathParametersOrRawUrl];
+        }
+    }
+
+    /**
+     * Returns the whitelisted message templates that `POST /issue` accepts via `templateId`, plus the default template id used when `templateId` is omitted. The list is small and not paginated. Every template body contains the `#{code}` placeholder; new templates are registered operationally, not through the API.Requires an `sk_` secret key; `pk_` public keys are rejected with 403.
+     * @param TemplatesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return Promise<TemplatesGetResponse|null>
+     * @throws Exception
+    */
+    public function get(?TemplatesRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toGetRequestInformation($requestConfiguration);
+        $errorMappings = [
+                '400' => [KotpErrorEnvelope::class, 'createFromDiscriminatorValue'],
+                '401' => [KotpErrorEnvelope::class, 'createFromDiscriminatorValue'],
+                '403' => [KotpErrorEnvelope::class, 'createFromDiscriminatorValue'],
+                '409' => [KotpErrorEnvelope::class, 'createFromDiscriminatorValue'],
+                '500' => [KotpErrorEnvelope::class, 'createFromDiscriminatorValue'],
+                '503' => [KotpErrorEnvelope::class, 'createFromDiscriminatorValue'],
+        ];
+        return $this->requestAdapter->sendAsync($requestInfo, [TemplatesGetResponse::class, 'createFromDiscriminatorValue'], $errorMappings);
+    }
+
+    /**
+     * Returns the whitelisted message templates that `POST /issue` accepts via `templateId`, plus the default template id used when `templateId` is omitted. The list is small and not paginated. Every template body contains the `#{code}` placeholder; new templates are registered operationally, not through the API.Requires an `sk_` secret key; `pk_` public keys are rejected with 403.
+     * @param TemplatesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return RequestInformation
+    */
+    public function toGetRequestInformation(?TemplatesRequestBuilderGetRequestConfiguration $requestConfiguration = null): RequestInformation {
+        $requestInfo = new RequestInformation();
+        $requestInfo->urlTemplate = $this->urlTemplate;
+        $requestInfo->pathParameters = $this->pathParameters;
+        $requestInfo->httpMethod = HttpMethod::GET;
+        if ($requestConfiguration !== null) {
+            $requestInfo->addHeaders($requestConfiguration->headers);
+            $requestInfo->addRequestOptions(...$requestConfiguration->options);
+        }
+        $requestInfo->tryAddHeader('Accept', "application/json");
+        return $requestInfo;
+    }
+
+    /**
+     * Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
+     * @param string $rawUrl The raw URL to use for the request builder.
+     * @return TemplatesRequestBuilder
+    */
+    public function withUrl(string $rawUrl): TemplatesRequestBuilder {
+        return new TemplatesRequestBuilder($rawUrl, $this->requestAdapter);
+    }
+
+}
