@@ -1,8 +1,6 @@
 name: Sync PHP releases
 
 on:
-  schedule:
-    - cron: '17 */6 * * *'
   workflow_dispatch:
     inputs:
       version:
@@ -18,7 +16,7 @@ permissions: {}
 
 concurrency:
   group: php-release
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   sync:
@@ -45,7 +43,7 @@ jobs:
           python3 .github/scripts/sync_release.py "$SDK_VERSION"
 
   verify:
-    if: github.event_name == 'schedule' || inputs.verify_packagist
+    if: inputs.verify_packagist
     needs: sync
     runs-on: ubuntu-24.04
     timeout-minutes: 12

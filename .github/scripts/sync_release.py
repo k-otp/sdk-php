@@ -261,7 +261,7 @@ if __name__ == "__main__":
     if not versions:
         print("All published native PHP versions already have distribution tags")
     if os.getenv("GITHUB_OUTPUT"):
-        # A later scheduled run retries a registry check even when every tag already exists.
+        # A manual catch-up also checks the registry when every tag already exists.
         latest = max(
             (
                 t[1:]
