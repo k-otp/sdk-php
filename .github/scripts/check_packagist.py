@@ -15,18 +15,15 @@ def main(version):
     commit = subprocess.check_output(
         ["git", "rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}"], text=True
     ).strip()
-    url = "https://packagist.org/packages/k-otp/sdk.json"
+    url = "https://repo.packagist.org/p2/k-otp/sdk.json"
     for attempt in range(30):
         try:
             with urlopen(url, timeout=15) as response:
-                package = json.load(response)["package"]
-            data = package["versions"].get(tag) or package["versions"].get(version)
-            if data:
-                if (
-                    data["source"]["url"] != "https://github.com/k-otp/sdk-php.git"
-                    or data["source"]["reference"] != commit
-                ):
-                    raise ValueError(f"Unexpected Packagist source for {tag}")
+                # Composer's p2 records can inherit fields from the preceding
+                # version. Check the advertised version here and its installed
+                # source reference below.
+                records = json.load(response)["packages"]["k-otp/sdk"]
+            if any(record["version"] in (version, tag) for record in records):
                 break
         except HTTPError as error:
             if error.code not in (404, 429, 502, 503, 504):
@@ -34,7 +31,7 @@ def main(version):
         if attempt < 29:
             time.sleep(15)
     else:
-        raise RuntimeError(f"Packagist has not indexed {tag} yet")
+        raise RuntimeError(f"Composer metadata does not advertise {tag} yet")
 
     with TemporaryDirectory(prefix="php-consumer-") as directory:
         app = Path(directory)
@@ -55,6 +52,15 @@ def main(version):
             cwd=app,
             check=True,
         )
+        packages = json.loads((app / "composer.lock").read_text())["packages"]
+        package = next(item for item in packages if item["name"] == "k-otp/sdk")
+        if (
+            package["source"]["url"] != "https://github.com/k-otp/sdk-php.git"
+            or package["source"]["reference"] != commit
+            or package["version"] not in (version, tag)
+        ):
+            raise ValueError(f"Unexpected installed source for {tag}")
+
         subprocess.run(
             ["composer", "check-platform-reqs", "--no-dev"], cwd=app, check=True
         )
