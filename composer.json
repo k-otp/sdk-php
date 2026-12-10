@@ -5,7 +5,7 @@
     "license": "MIT",
     "require": {
         "php": ">=8.2",
-        "microsoft/kiota-bundle": "2.1.0"
+        "microsoft/kiota-bundle": "2.3.1"
     },
     "autoload": {
         "psr-4": {
@@ -18,7 +18,10 @@
     },
     "config": {
         "allow-plugins": false,
-        "sort-packages": true
+        "sort-packages": true,
+        "platform": {
+            "php": "8.2.0"
+        }
     },
     "homepage": "https://k-otp.dev",
     "support": {

@@ -20,7 +20,7 @@ class TemplateSummary implements AdditionalDataHolder, Parsable
     private ?string $body = null;
     
     /**
-     * @var array<TemplateSummary_channelSupport>|null $channelSupport Channels this template can be sent on: `['alimtalk']` when the template has anapproved AlimTalk code, otherwise `[]` (such a template cannot be issued: 400`TEMPLATE_NOT_AVAILABLE`). SMS is only the automatic fallback of a failedAlimTalk delivery. `'sms'` stays in the item type only for compatibility: it isdeprecated, has not been returned since 2.0.0, and will be removed from the typein the next major version.
+     * @var array<TemplateSummary_channelSupport>|null $channelSupport Channels this template can be sent on: `['alimtalk']` when the template has anapproved AlimTalk code, otherwise `[]` (such a template cannot be issued: 400`TEMPLATE_NOT_AVAILABLE`). SMS appears only when the messaging provider fallsback after a failed AlimTalk delivery. `'sms'` stays in the item type only for compatibility: it isdeprecated, has not been returned since 2.0.0, and will be removed from the typein the next major version.
     */
     private ?array $channelSupport = null;
     
@@ -77,7 +77,7 @@ class TemplateSummary implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Gets the channelSupport property value. Channels this template can be sent on: `['alimtalk']` when the template has anapproved AlimTalk code, otherwise `[]` (such a template cannot be issued: 400`TEMPLATE_NOT_AVAILABLE`). SMS is only the automatic fallback of a failedAlimTalk delivery. `'sms'` stays in the item type only for compatibility: it isdeprecated, has not been returned since 2.0.0, and will be removed from the typein the next major version.
+     * Gets the channelSupport property value. Channels this template can be sent on: `['alimtalk']` when the template has anapproved AlimTalk code, otherwise `[]` (such a template cannot be issued: 400`TEMPLATE_NOT_AVAILABLE`). SMS appears only when the messaging provider fallsback after a failed AlimTalk delivery. `'sms'` stays in the item type only for compatibility: it isdeprecated, has not been returned since 2.0.0, and will be removed from the typein the next major version.
      * @return array<TemplateSummary_channelSupport>|null
     */
     public function getChannelSupport(): ?array {
@@ -163,7 +163,7 @@ class TemplateSummary implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Sets the channelSupport property value. Channels this template can be sent on: `['alimtalk']` when the template has anapproved AlimTalk code, otherwise `[]` (such a template cannot be issued: 400`TEMPLATE_NOT_AVAILABLE`). SMS is only the automatic fallback of a failedAlimTalk delivery. `'sms'` stays in the item type only for compatibility: it isdeprecated, has not been returned since 2.0.0, and will be removed from the typein the next major version.
+     * Sets the channelSupport property value. Channels this template can be sent on: `['alimtalk']` when the template has anapproved AlimTalk code, otherwise `[]` (such a template cannot be issued: 400`TEMPLATE_NOT_AVAILABLE`). SMS appears only when the messaging provider fallsback after a failed AlimTalk delivery. `'sms'` stays in the item type only for compatibility: it isdeprecated, has not been returned since 2.0.0, and will be removed from the typein the next major version.
      * @param array<TemplateSummary_channelSupport>|null $value Value to set for the channelSupport property.
     */
     public function setChannelSupport(?array $value): void {

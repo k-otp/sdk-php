@@ -19,7 +19,7 @@ class IssuePostRequestBody implements AdditionalDataHolder, Parsable
     private ?array $additionalData = null;
     
     /**
-     * @var string|null $channel Delivery channel: only `alimtalk` (KakaoTalk AlimTalk), which is also thedefault when omitted. If AlimTalk delivery fails the same OTP text is sent bySMS automatically (included in the AlimTalk price; turn it off with`smsFallback: false`). Direct SMS (`sms`) is no longer offered: an explicit`sms` is refused with 400 `CHANNEL_NOT_SUPPORTED` (in `data.code`). A templatewithout an approved AlimTalk code cannot be issued (400 `TEMPLATE_NOT_AVAILABLE`).`GET /v1/issues` items and delivery records still report `sms` as thedelivered channel after a fallback (`GET /v1/status` has no channel field).
+     * @var string|null $channel Delivery channel: only `alimtalk` (KakaoTalk AlimTalk), which is also thedefault when omitted. If AlimTalk cannot be delivered, the messaging provider may deliver the same OTPtext by SMS under its fallback policy (see `smsFallback`). Direct SMS (`sms`) is no longer offered: an explicit`sms` is refused with 400 `CHANNEL_NOT_SUPPORTED` (in `data.code`). A templatewithout an approved AlimTalk code cannot be issued (400 `TEMPLATE_NOT_AVAILABLE`).`GET /v1/issues` items and delivery records still report `sms` as thedelivered channel after a provider fallback (`GET /v1/status` has no channel field).
     */
     private ?string $channel = null;
     
@@ -49,7 +49,7 @@ class IssuePostRequestBody implements AdditionalDataHolder, Parsable
     private ?float $maxAttempts = null;
     
     /**
-     * @var IssuePostRequestBody_messageType|null $messageType Ignored: AlimTalk delivery and its SMS fallback do not use it, and direct SMS isno longer offered. Still accepted for compatibility.
+     * @var IssuePostRequestBody_messageType|null $messageType Ignored: AlimTalk delivery and the provider's fallback delivery do not use it, and direct SMS isno longer offered. Still accepted for compatibility.
     */
     private ?IssuePostRequestBody_messageType $messageType = null;
     
@@ -59,7 +59,7 @@ class IssuePostRequestBody implements AdditionalDataHolder, Parsable
     private ?TrackMetadata $metadata = null;
     
     /**
-     * @var string|null $phoneNumber Recipient mobile number (at most 32 characters after trimming, with at leastone digit). Handled in canonical form: a Korean mobile number in any spelling(`010-1234-5678`, `+82 10 1234 5678`) is `01012345678`; other numbers aretheir digits only (`+1 415-555-2671` is `14155552671`). Stored only as ahash and never returned by any endpoint.
+     * @var string|null $phoneNumber Recipient mobile number (at most 32 characters after trimming, with at leastone digit). Handled in canonical form: a Korean mobile number in any spelling(`010-1234-5678`, `+82 10 1234 5678`) is `01012345678`; other numbers aretheir digits only (`+1 415-555-2671` is `14155552671`). A Korean number inthe landline ranges (`02-…`, `031-…` and every other `03x`-`06x` numberexcept personal `050x`, also as `+82 2 …`) is refusedwith 400 `PHONE_NUMBER_NOT_MOBILE` (in `data.code`): it can receive neitherKakaoTalk nor SMS. Stored only as a hash and never returned by any endpoint.
     */
     private ?string $phoneNumber = null;
     
@@ -69,7 +69,7 @@ class IssuePostRequestBody implements AdditionalDataHolder, Parsable
     private ?string $purpose = null;
     
     /**
-     * @var bool|null $smsFallback Automatic SMS fallback of AlimTalk delivery. Omitted or `true` (thedefault): when AlimTalk delivery fails the same OTP text is sent by SMS.`false`: AlimTalk only; a failed AlimTalk delivery is not re-sent by SMS.The price is the AlimTalk price either way. Has noeffect on the idempotency fingerprint unless `false`: an explicit `false` ispart of it (reusing a key with a different value is a 409); omitted and`true` are the same request.
+     * @var bool|null $smsFallback Allows the messaging provider's fallback delivery. Omitted or `true` (thedefault): if AlimTalk cannot be delivered, the messaging provider may deliver thesame OTP text by SMS under its fallback policy. `false`: AlimTalk only; a failedAlimTalk delivery is not handed to the provider's SMS fallback. K-OTP does not sellSMS: one issue request costs 1 credit either way. Has noeffect on the idempotency fingerprint unless `false`: an explicit `false` ispart of it (reusing a key with a different value is a 409); omitted and`true` are the same request.
     */
     private ?bool $smsFallback = null;
     
@@ -108,7 +108,7 @@ class IssuePostRequestBody implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Gets the channel property value. Delivery channel: only `alimtalk` (KakaoTalk AlimTalk), which is also thedefault when omitted. If AlimTalk delivery fails the same OTP text is sent bySMS automatically (included in the AlimTalk price; turn it off with`smsFallback: false`). Direct SMS (`sms`) is no longer offered: an explicit`sms` is refused with 400 `CHANNEL_NOT_SUPPORTED` (in `data.code`). A templatewithout an approved AlimTalk code cannot be issued (400 `TEMPLATE_NOT_AVAILABLE`).`GET /v1/issues` items and delivery records still report `sms` as thedelivered channel after a fallback (`GET /v1/status` has no channel field).
+     * Gets the channel property value. Delivery channel: only `alimtalk` (KakaoTalk AlimTalk), which is also thedefault when omitted. If AlimTalk cannot be delivered, the messaging provider may deliver the same OTPtext by SMS under its fallback policy (see `smsFallback`). Direct SMS (`sms`) is no longer offered: an explicit`sms` is refused with 400 `CHANNEL_NOT_SUPPORTED` (in `data.code`). A templatewithout an approved AlimTalk code cannot be issued (400 `TEMPLATE_NOT_AVAILABLE`).`GET /v1/issues` items and delivery records still report `sms` as thedelivered channel after a provider fallback (`GET /v1/status` has no channel field).
      * @return string|null
     */
     public function getChannel(): ?string {
@@ -179,7 +179,7 @@ class IssuePostRequestBody implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Gets the messageType property value. Ignored: AlimTalk delivery and its SMS fallback do not use it, and direct SMS isno longer offered. Still accepted for compatibility.
+     * Gets the messageType property value. Ignored: AlimTalk delivery and the provider's fallback delivery do not use it, and direct SMS isno longer offered. Still accepted for compatibility.
      * @return IssuePostRequestBody_messageType|null
     */
     public function getMessageType(): ?IssuePostRequestBody_messageType {
@@ -195,7 +195,7 @@ class IssuePostRequestBody implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Gets the phoneNumber property value. Recipient mobile number (at most 32 characters after trimming, with at leastone digit). Handled in canonical form: a Korean mobile number in any spelling(`010-1234-5678`, `+82 10 1234 5678`) is `01012345678`; other numbers aretheir digits only (`+1 415-555-2671` is `14155552671`). Stored only as ahash and never returned by any endpoint.
+     * Gets the phoneNumber property value. Recipient mobile number (at most 32 characters after trimming, with at leastone digit). Handled in canonical form: a Korean mobile number in any spelling(`010-1234-5678`, `+82 10 1234 5678`) is `01012345678`; other numbers aretheir digits only (`+1 415-555-2671` is `14155552671`). A Korean number inthe landline ranges (`02-…`, `031-…` and every other `03x`-`06x` numberexcept personal `050x`, also as `+82 2 …`) is refusedwith 400 `PHONE_NUMBER_NOT_MOBILE` (in `data.code`): it can receive neitherKakaoTalk nor SMS. Stored only as a hash and never returned by any endpoint.
      * @return string|null
     */
     public function getPhoneNumber(): ?string {
@@ -211,7 +211,7 @@ class IssuePostRequestBody implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Gets the smsFallback property value. Automatic SMS fallback of AlimTalk delivery. Omitted or `true` (thedefault): when AlimTalk delivery fails the same OTP text is sent by SMS.`false`: AlimTalk only; a failed AlimTalk delivery is not re-sent by SMS.The price is the AlimTalk price either way. Has noeffect on the idempotency fingerprint unless `false`: an explicit `false` ispart of it (reusing a key with a different value is a 409); omitted and`true` are the same request.
+     * Gets the smsFallback property value. Allows the messaging provider's fallback delivery. Omitted or `true` (thedefault): if AlimTalk cannot be delivered, the messaging provider may deliver thesame OTP text by SMS under its fallback policy. `false`: AlimTalk only; a failedAlimTalk delivery is not handed to the provider's SMS fallback. K-OTP does not sellSMS: one issue request costs 1 credit either way. Has noeffect on the idempotency fingerprint unless `false`: an explicit `false` ispart of it (reusing a key with a different value is a 409); omitted and`true` are the same request.
      * @return bool|null
     */
     public function getSmsFallback(): ?bool {
@@ -264,7 +264,7 @@ class IssuePostRequestBody implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Sets the channel property value. Delivery channel: only `alimtalk` (KakaoTalk AlimTalk), which is also thedefault when omitted. If AlimTalk delivery fails the same OTP text is sent bySMS automatically (included in the AlimTalk price; turn it off with`smsFallback: false`). Direct SMS (`sms`) is no longer offered: an explicit`sms` is refused with 400 `CHANNEL_NOT_SUPPORTED` (in `data.code`). A templatewithout an approved AlimTalk code cannot be issued (400 `TEMPLATE_NOT_AVAILABLE`).`GET /v1/issues` items and delivery records still report `sms` as thedelivered channel after a fallback (`GET /v1/status` has no channel field).
+     * Sets the channel property value. Delivery channel: only `alimtalk` (KakaoTalk AlimTalk), which is also thedefault when omitted. If AlimTalk cannot be delivered, the messaging provider may deliver the same OTPtext by SMS under its fallback policy (see `smsFallback`). Direct SMS (`sms`) is no longer offered: an explicit`sms` is refused with 400 `CHANNEL_NOT_SUPPORTED` (in `data.code`). A templatewithout an approved AlimTalk code cannot be issued (400 `TEMPLATE_NOT_AVAILABLE`).`GET /v1/issues` items and delivery records still report `sms` as thedelivered channel after a provider fallback (`GET /v1/status` has no channel field).
      * @param string|null $value Value to set for the channel property.
     */
     public function setChannel(?string $value): void {
@@ -312,7 +312,7 @@ class IssuePostRequestBody implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Sets the messageType property value. Ignored: AlimTalk delivery and its SMS fallback do not use it, and direct SMS isno longer offered. Still accepted for compatibility.
+     * Sets the messageType property value. Ignored: AlimTalk delivery and the provider's fallback delivery do not use it, and direct SMS isno longer offered. Still accepted for compatibility.
      * @param IssuePostRequestBody_messageType|null $value Value to set for the messageType property.
     */
     public function setMessageType(?IssuePostRequestBody_messageType $value): void {
@@ -328,7 +328,7 @@ class IssuePostRequestBody implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Sets the phoneNumber property value. Recipient mobile number (at most 32 characters after trimming, with at leastone digit). Handled in canonical form: a Korean mobile number in any spelling(`010-1234-5678`, `+82 10 1234 5678`) is `01012345678`; other numbers aretheir digits only (`+1 415-555-2671` is `14155552671`). Stored only as ahash and never returned by any endpoint.
+     * Sets the phoneNumber property value. Recipient mobile number (at most 32 characters after trimming, with at leastone digit). Handled in canonical form: a Korean mobile number in any spelling(`010-1234-5678`, `+82 10 1234 5678`) is `01012345678`; other numbers aretheir digits only (`+1 415-555-2671` is `14155552671`). A Korean number inthe landline ranges (`02-…`, `031-…` and every other `03x`-`06x` numberexcept personal `050x`, also as `+82 2 …`) is refusedwith 400 `PHONE_NUMBER_NOT_MOBILE` (in `data.code`): it can receive neitherKakaoTalk nor SMS. Stored only as a hash and never returned by any endpoint.
      * @param string|null $value Value to set for the phoneNumber property.
     */
     public function setPhoneNumber(?string $value): void {
@@ -344,7 +344,7 @@ class IssuePostRequestBody implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Sets the smsFallback property value. Automatic SMS fallback of AlimTalk delivery. Omitted or `true` (thedefault): when AlimTalk delivery fails the same OTP text is sent by SMS.`false`: AlimTalk only; a failed AlimTalk delivery is not re-sent by SMS.The price is the AlimTalk price either way. Has noeffect on the idempotency fingerprint unless `false`: an explicit `false` ispart of it (reusing a key with a different value is a 409); omitted and`true` are the same request.
+     * Sets the smsFallback property value. Allows the messaging provider's fallback delivery. Omitted or `true` (thedefault): if AlimTalk cannot be delivered, the messaging provider may deliver thesame OTP text by SMS under its fallback policy. `false`: AlimTalk only; a failedAlimTalk delivery is not handed to the provider's SMS fallback. K-OTP does not sellSMS: one issue request costs 1 credit either way. Has noeffect on the idempotency fingerprint unless `false`: an explicit `false` ispart of it (reusing a key with a different value is a 409); omitted and`true` are the same request.
      * @param bool|null $value Value to set for the smsFallback property.
     */
     public function setSmsFallback(?bool $value): void {

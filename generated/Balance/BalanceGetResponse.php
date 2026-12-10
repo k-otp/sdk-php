@@ -45,7 +45,7 @@ class BalanceGetResponse implements AdditionalDataHolder, Parsable
     private ?string $organizationId = null;
     
     /**
-     * @var int|null $promoBalance Unused, unexpired promotional (free) credits included in `balance`.Purchased credits are roughly `balance - promoBalance`. Computed from thepromotional lot summary, which can lag recent sends by about 10 minutes;never more than `balance`. Always `0` for a legacy per-app wallet.
+     * @var int|null $promoBalance Unused, unexpired promotional (free) credits included in `balance`.Purchased credits are roughly `balance - promoBalance`. Computed from thepromotional lot summary, which can lag recent sends by about 10 minutes;never more than `balance`.
     */
     private ?int $promoBalance = null;
     
@@ -60,12 +60,12 @@ class BalanceGetResponse implements AdditionalDataHolder, Parsable
     private ?string $updatedAt = null;
     
     /**
-     * @var string|null $walletId `org:<organizationId>` for the organization wallet; `app:<appId>` for a legacyper-app wallet; `test:<appId>` for the simulated wallet of a test-mode key.
+     * @var string|null $walletId `org:<organizationId>` for the organization wallet; `test:<appId>` for thesimulated wallet of a test-mode key. (`app:<appId>` ids of the formerper-app wallet are no longer returned.)
     */
     private ?string $walletId = null;
     
     /**
-     * @var WalletScope|null $walletScope `organization` when the balance is shared by every app of the organization;`test` for the simulated wallet of a test-mode key.
+     * @var WalletScope|null $walletScope `organization` when the balance is shared by every app of the organization;`test` for the simulated wallet of a test-mode key. `app` is deprecated andno longer returned.
     */
     private ?WalletScope $walletScope = null;
     
@@ -154,7 +154,7 @@ class BalanceGetResponse implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Gets the promoBalance property value. Unused, unexpired promotional (free) credits included in `balance`.Purchased credits are roughly `balance - promoBalance`. Computed from thepromotional lot summary, which can lag recent sends by about 10 minutes;never more than `balance`. Always `0` for a legacy per-app wallet.
+     * Gets the promoBalance property value. Unused, unexpired promotional (free) credits included in `balance`.Purchased credits are roughly `balance - promoBalance`. Computed from thepromotional lot summary, which can lag recent sends by about 10 minutes;never more than `balance`.
      * @return int|null
     */
     public function getPromoBalance(): ?int {
@@ -178,7 +178,7 @@ class BalanceGetResponse implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Gets the walletId property value. `org:<organizationId>` for the organization wallet; `app:<appId>` for a legacyper-app wallet; `test:<appId>` for the simulated wallet of a test-mode key.
+     * Gets the walletId property value. `org:<organizationId>` for the organization wallet; `test:<appId>` for thesimulated wallet of a test-mode key. (`app:<appId>` ids of the formerper-app wallet are no longer returned.)
      * @return string|null
     */
     public function getWalletId(): ?string {
@@ -186,7 +186,7 @@ class BalanceGetResponse implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Gets the walletScope property value. `organization` when the balance is shared by every app of the organization;`test` for the simulated wallet of a test-mode key.
+     * Gets the walletScope property value. `organization` when the balance is shared by every app of the organization;`test` for the simulated wallet of a test-mode key. `app` is deprecated andno longer returned.
      * @return WalletScope|null
     */
     public function getWalletScope(): ?WalletScope {
@@ -260,7 +260,7 @@ class BalanceGetResponse implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Sets the promoBalance property value. Unused, unexpired promotional (free) credits included in `balance`.Purchased credits are roughly `balance - promoBalance`. Computed from thepromotional lot summary, which can lag recent sends by about 10 minutes;never more than `balance`. Always `0` for a legacy per-app wallet.
+     * Sets the promoBalance property value. Unused, unexpired promotional (free) credits included in `balance`.Purchased credits are roughly `balance - promoBalance`. Computed from thepromotional lot summary, which can lag recent sends by about 10 minutes;never more than `balance`.
      * @param int|null $value Value to set for the promoBalance property.
     */
     public function setPromoBalance(?int $value): void {
@@ -284,7 +284,7 @@ class BalanceGetResponse implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Sets the walletId property value. `org:<organizationId>` for the organization wallet; `app:<appId>` for a legacyper-app wallet; `test:<appId>` for the simulated wallet of a test-mode key.
+     * Sets the walletId property value. `org:<organizationId>` for the organization wallet; `test:<appId>` for thesimulated wallet of a test-mode key. (`app:<appId>` ids of the formerper-app wallet are no longer returned.)
      * @param string|null $value Value to set for the walletId property.
     */
     public function setWalletId(?string $value): void {
@@ -292,7 +292,7 @@ class BalanceGetResponse implements AdditionalDataHolder, Parsable
     }
 
     /**
-     * Sets the walletScope property value. `organization` when the balance is shared by every app of the organization;`test` for the simulated wallet of a test-mode key.
+     * Sets the walletScope property value. `organization` when the balance is shared by every app of the organization;`test` for the simulated wallet of a test-mode key. `app` is deprecated andno longer returned.
      * @param WalletScope|null $value Value to set for the walletScope property.
     */
     public function setWalletScope(?WalletScope $value): void {
